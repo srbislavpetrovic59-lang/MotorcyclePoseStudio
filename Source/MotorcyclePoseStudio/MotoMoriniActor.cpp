@@ -1,0 +1,341 @@
+#include "MotoMoriniActor.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
+
+AMotoMoriniActor::AMotoMoriniActor()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    MotorcycleRoot = CreateDefaultSubobject<USceneComponent>(TEXT("MotorcycleRoot"));
+    SetRootComponent(MotorcycleRoot);
+    MotorcycleRoot->SetMobility(EComponentMobility::Movable);
+
+    Chassis = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Chassis"));
+    Chassis->SetupAttachment(MotorcycleRoot);
+    Chassis->SetMobility(EComponentMobility::Movable);
+    Chassis->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Chassis->SetRelativeTransform(FTransform(FQuat(0, -0, 0, 1), FVector(0, 0, 0), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_Chassis(TEXT("/Game/MotoMorini/Meshes/SM_MM_Chassis.SM_MM_Chassis"));
+    if (Asset_Chassis.Succeeded())
+    {
+        Chassis->SetStaticMesh(Asset_Chassis.Object);
+    }
+
+    FrontSprocket = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontSprocket"));
+    FrontSprocket->SetupAttachment(Chassis);
+    FrontSprocket->SetMobility(EComponentMobility::Movable);
+    FrontSprocket->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrontSprocket->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(64.499998092651367, -9.1999992728233337, 39.599999785423279), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_FrontSprocket(TEXT("/Game/MotoMorini/Meshes/SM_MM_FrontSprocket.SM_MM_FrontSprocket"));
+    if (Asset_FrontSprocket.Succeeded())
+    {
+        FrontSprocket->SetStaticMesh(Asset_FrontSprocket.Object);
+    }
+
+    GearShiftLever = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GearShiftLever"));
+    GearShiftLever->SetupAttachment(Chassis);
+    GearShiftLever->SetMobility(EComponentMobility::Movable);
+    GearShiftLever->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GearShiftLever->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(56.499999761581421, -16.500000655651093, 36.500000953674316), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_GearShiftLever(TEXT("/Game/MotoMorini/Meshes/SM_MM_GearShiftLever.SM_MM_GearShiftLever"));
+    if (Asset_GearShiftLever.Succeeded())
+    {
+        GearShiftLever->SetStaticMesh(Asset_GearShiftLever.Object);
+    }
+
+    PassengerFootpeg_L = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PassengerFootpeg_L"));
+    PassengerFootpeg_L->SetupAttachment(Chassis);
+    PassengerFootpeg_L->SetMobility(EComponentMobility::Movable);
+    PassengerFootpeg_L->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PassengerFootpeg_L->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(30.000001192092896, -25, 49.000000953674316), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_PassengerFootpeg_L(TEXT("/Game/MotoMorini/Meshes/SM_MM_PassengerFootpeg_L.SM_MM_PassengerFootpeg_L"));
+    if (Asset_PassengerFootpeg_L.Succeeded())
+    {
+        PassengerFootpeg_L->SetStaticMesh(Asset_PassengerFootpeg_L.Object);
+    }
+
+    PassengerFootpeg_R = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PassengerFootpeg_R"));
+    PassengerFootpeg_R->SetupAttachment(Chassis);
+    PassengerFootpeg_R->SetMobility(EComponentMobility::Movable);
+    PassengerFootpeg_R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PassengerFootpeg_R->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(30.000001192092896, 25, 49.000000953674316), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_PassengerFootpeg_R(TEXT("/Game/MotoMorini/Meshes/SM_MM_PassengerFootpeg_R.SM_MM_PassengerFootpeg_R"));
+    if (Asset_PassengerFootpeg_R.Succeeded())
+    {
+        PassengerFootpeg_R->SetStaticMesh(Asset_PassengerFootpeg_R.Object);
+    }
+
+    RearBrakePedal = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearBrakePedal"));
+    RearBrakePedal->SetupAttachment(Chassis);
+    RearBrakePedal->SetMobility(EComponentMobility::Movable);
+    RearBrakePedal->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    RearBrakePedal->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(56.499999761581421, 16.500000655651093, 36.500000953674316), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_RearBrakePedal(TEXT("/Game/MotoMorini/Meshes/SM_MM_RearBrakePedal.SM_MM_RearBrakePedal"));
+    if (Asset_RearBrakePedal.Succeeded())
+    {
+        RearBrakePedal->SetStaticMesh(Asset_RearBrakePedal.Object);
+    }
+
+    RearIndicator_L = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearIndicator_L"));
+    RearIndicator_L->SetupAttachment(Chassis);
+    RearIndicator_L->SetMobility(EComponentMobility::Movable);
+    RearIndicator_L->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    RearIndicator_L->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(-10.200000554323196, -18.000000715255737, 79.000002145767212), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_RearIndicator_L(TEXT("/Game/MotoMorini/Meshes/SM_MM_RearIndicator_L.SM_MM_RearIndicator_L"));
+    if (Asset_RearIndicator_L.Succeeded())
+    {
+        RearIndicator_L->SetStaticMesh(Asset_RearIndicator_L.Object);
+    }
+
+    RearIndicator_R = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearIndicator_R"));
+    RearIndicator_R->SetupAttachment(Chassis);
+    RearIndicator_R->SetMobility(EComponentMobility::Movable);
+    RearIndicator_R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    RearIndicator_R->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(-10.200000554323196, 18.000000715255737, 79.000002145767212), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_RearIndicator_R(TEXT("/Game/MotoMorini/Meshes/SM_MM_RearIndicator_R.SM_MM_RearIndicator_R"));
+    if (Asset_RearIndicator_R.Succeeded())
+    {
+        RearIndicator_R->SetStaticMesh(Asset_RearIndicator_R.Object);
+    }
+
+    RearSwingarm = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearSwingarm"));
+    RearSwingarm->SetupAttachment(Chassis);
+    RearSwingarm->SetMobility(EComponentMobility::Movable);
+    RearSwingarm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    RearSwingarm->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(56.999999284744263, 0, 38.999998569488525), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_RearSwingarm(TEXT("/Game/MotoMorini/Meshes/SM_MM_RearSwingarm.SM_MM_RearSwingarm"));
+    if (Asset_RearSwingarm.Succeeded())
+    {
+        RearSwingarm->SetStaticMesh(Asset_RearSwingarm.Object);
+    }
+
+    SideStand = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SideStand"));
+    SideStand->SetupAttachment(Chassis);
+    SideStand->SetMobility(EComponentMobility::Movable);
+    SideStand->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SideStand->SetRelativeTransform(FTransform(FQuat(-0.015991404442425434, 0.47786969126873646, -0.8777938139982242, 0.029374363944298727), FVector(61.000007390975952, -18.499994277954102, 30.499997735023499), FVector(1.0000000751868414, 0.99999978774327913, 1.0000001175263378)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_SideStand(TEXT("/Game/MotoMorini/Meshes/SM_MM_SideStand.SM_MM_SideStand"));
+    if (Asset_SideStand.Succeeded())
+    {
+        SideStand->SetStaticMesh(Asset_SideStand.Object);
+    }
+
+    SideStandSpring = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SideStandSpring"));
+    SideStandSpring->SetupAttachment(Chassis);
+    SideStandSpring->SetMobility(EComponentMobility::Movable);
+    SideStandSpring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SideStandSpring->SetRelativeTransform(FTransform(FQuat(-0.039972799187793707, -0.82975259206258567, 8.8374617346342887e-09, 0.55669813300433502), FVector(65.000009536743164, -22.500000894069672, 36.500003933906555), FVector(1.0000000714313348, 1.0000000671574714, 0.99999993571735324)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_SideStandSpring(TEXT("/Game/MotoMorini/Meshes/SM_MM_SideStandSpring.SM_MM_SideStandSpring"));
+    if (Asset_SideStandSpring.Succeeded())
+    {
+        SideStandSpring->SetStaticMesh(Asset_SideStandSpring.Object);
+    }
+
+    Steering = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Steering"));
+    Steering->SetupAttachment(Chassis);
+    Steering->SetMobility(EComponentMobility::Movable);
+    Steering->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Steering->SetRelativeTransform(FTransform(FQuat(-3.6324114049965069e-08, -0.21643965014374694, -8.0528635834923062e-09, 0.97629599909333376), FVector(120.56844234466553, 4.7877496411885545e-08, 73.195338249206543), FVector(1.0000000013345165, 1.0000000000000027, 1.0000000013345192)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_Steering(TEXT("/Game/MotoMorini/Meshes/SM_MM_Steering.SM_MM_Steering"));
+    if (Asset_Steering.Succeeded())
+    {
+        Steering->SetStaticMesh(Asset_Steering.Object);
+    }
+
+    TailLightLens = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TailLightLens"));
+    TailLightLens->SetupAttachment(Chassis);
+    TailLightLens->SetMobility(EComponentMobility::Movable);
+    TailLightLens->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    TailLightLens->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(-12.5, 0, 80.500006675720215), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_TailLightLens(TEXT("/Game/MotoMorini/Meshes/SM_MM_TailLightLens.SM_MM_TailLightLens"));
+    if (Asset_TailLightLens.Succeeded())
+    {
+        TailLightLens->SetStaticMesh(Asset_TailLightLens.Object);
+    }
+
+    ClutchLever = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ClutchLever"));
+    ClutchLever->SetupAttachment(Steering);
+    ClutchLever->SetMobility(EComponentMobility::Movable);
+    ClutchLever->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ClutchLever->SetRelativeTransform(FTransform(FQuat(3.6324116365043048e-08, 0.21643965014374691, 8.0528576117939729e-09, 0.97629599909333364), FVector(2.3808779257646724, -25.800001669164345, 40.05091977864128), FVector(0.9999999986654835, 0.99999999999999734, 0.99999999866548084)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ClutchLever(TEXT("/Game/MotoMorini/Meshes/SM_MM_ClutchLever.SM_MM_ClutchLever"));
+    if (Asset_ClutchLever.Succeeded())
+    {
+        ClutchLever->SetStaticMesh(Asset_ClutchLever.Object);
+    }
+
+    DashboardScreen = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DashboardScreen"));
+    DashboardScreen->SetupAttachment(Steering);
+    DashboardScreen->SetMobility(EComponentMobility::Movable);
+    DashboardScreen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    DashboardScreen->SetRelativeTransform(FTransform(FQuat(3.7170637722781528e-08, -0.043619435542108731, -1.6229059521906883e-09, 0.9990482194784126), FVector(9.4249715597155799, -2.3870894829022414e-06, 31.43591431426038), FVector(0.99999994157069616, 0.99999999999999734, 0.9999999415706935)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_DashboardScreen(TEXT("/Game/MotoMorini/Meshes/SM_MM_DashboardScreen.SM_MM_DashboardScreen"));
+    if (Asset_DashboardScreen.Succeeded())
+    {
+        DashboardScreen->SetStaticMesh(Asset_DashboardScreen.Object);
+    }
+
+    FrontBrakeLever = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontBrakeLever"));
+    FrontBrakeLever->SetupAttachment(Steering);
+    FrontBrakeLever->SetMobility(EComponentMobility::Movable);
+    FrontBrakeLever->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrontBrakeLever->SetRelativeTransform(FTransform(FQuat(3.6324116365043048e-08, 0.21643965014374691, 8.0528576117939729e-09, 0.97629599909333364), FVector(2.3808887297950299, 25.799995612863952, 40.050918580301982), FVector(0.9999999986654835, 0.99999999999999734, 0.99999999866548084)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_FrontBrakeLever(TEXT("/Game/MotoMorini/Meshes/SM_MM_FrontBrakeLever.SM_MM_FrontBrakeLever"));
+    if (Asset_FrontBrakeLever.Succeeded())
+    {
+        FrontBrakeLever->SetStaticMesh(Asset_FrontBrakeLever.Object);
+    }
+
+    FrontIndicator_L = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontIndicator_L"));
+    FrontIndicator_L->SetupAttachment(Steering);
+    FrontIndicator_L->SetMobility(EComponentMobility::Movable);
+    FrontIndicator_L->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrontIndicator_L->SetRelativeTransform(FTransform(FQuat(3.6324114049965069e-08, 0.21643965014374694, 8.0528635834923062e-09, 0.97629599909333376), FVector(10.846442017468178, -18.000000276398399, 13.484115978688681), FVector(0.9999999986654835, 0.99999999999999734, 0.99999999866548084)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_FrontIndicator_L(TEXT("/Game/MotoMorini/Meshes/SM_MM_FrontIndicator_L.SM_MM_FrontIndicator_L"));
+    if (Asset_FrontIndicator_L.Succeeded())
+    {
+        FrontIndicator_L->SetStaticMesh(Asset_FrontIndicator_L.Object);
+    }
+
+    FrontIndicator_R = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontIndicator_R"));
+    FrontIndicator_R->SetupAttachment(Steering);
+    FrontIndicator_R->SetMobility(EComponentMobility::Movable);
+    FrontIndicator_R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrontIndicator_R->SetRelativeTransform(FTransform(FQuat(3.6324114049965069e-08, 0.21643965014374694, 8.0528635834923062e-09, 0.97629599909333376), FVector(10.846442017468181, 18.000001154112873, 13.48411865752411), FVector(0.9999999986654835, 0.99999999999999734, 0.99999999866548084)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_FrontIndicator_R(TEXT("/Game/MotoMorini/Meshes/SM_MM_FrontIndicator_R.SM_MM_FrontIndicator_R"));
+    if (Asset_FrontIndicator_R.Succeeded())
+    {
+        FrontIndicator_R->SetStaticMesh(Asset_FrontIndicator_R.Object);
+    }
+
+    FrontSuspension = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontSuspension"));
+    FrontSuspension->SetupAttachment(Steering);
+    FrontSuspension->SetMobility(EComponentMobility::Movable);
+    FrontSuspension->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrontSuspension->SetRelativeTransform(FTransform(FQuat(4.6861042841370431e-16, -1.3505037797481475e-08, -3.4020074790949824e-16, 0.99999999999999967), FVector(2.1541028839585743, 3.469955081584486e-06, -47.275007398409919), FVector(1.0000000125950081, 1, 1.0000000125950081)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_FrontSuspension(TEXT("/Game/MotoMorini/Meshes/SM_MM_FrontSuspension.SM_MM_FrontSuspension"));
+    if (Asset_FrontSuspension.Succeeded())
+    {
+        FrontSuspension->SetStaticMesh(Asset_FrontSuspension.Object);
+    }
+
+    HeadlightLens = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeadlightLens"));
+    HeadlightLens->SetupAttachment(Steering);
+    HeadlightLens->SetMobility(EComponentMobility::Movable);
+    HeadlightLens->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HeadlightLens->SetRelativeTransform(FTransform(FQuat(3.6324113955902576e-08, 0.21643963120111154, 8.0528617496426819e-09, 0.9762960032928153), FVector(16.162132994503999, -1.1952289802807441e-06, 15.418883617335029), FVector(0.012000000088293938, 0.083999998867511527, 0.083999998755412225)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_HeadlightLens(TEXT("/Game/MotoMorini/Meshes/SM_MM_HeadlightLens.SM_MM_HeadlightLens"));
+    if (Asset_HeadlightLens.Succeeded())
+    {
+        HeadlightLens->SetStaticMesh(Asset_HeadlightLens.Object);
+    }
+
+    RearWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearWheel"));
+    RearWheel->SetupAttachment(RearSwingarm);
+    RearWheel->SetMobility(EComponentMobility::Movable);
+    RearWheel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    RearWheel->SetRelativeTransform(FTransform(FQuat(0, 0, 0, 1), FVector(-56.999999284744263, 0, -7.8099995851516724), FVector(1, 1, 1)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_RearWheel(TEXT("/Game/MotoMorini/Meshes/SM_MM_RearWheel.SM_MM_RearWheel"));
+    if (Asset_RearWheel.Succeeded())
+    {
+        RearWheel->SetStaticMesh(Asset_RearWheel.Object);
+    }
+
+    ShockAxis = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShockAxis"));
+    ShockAxis->SetupAttachment(Chassis);
+    ShockAxis->SetMobility(EComponentMobility::Movable);
+    ShockAxis->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ShockAxis->SetRelativeTransform(FTransform(FQuat(-0.3535534611073709, 0.3535534733706322, -0.61237245041691102, 0.61237233247179612), FVector(47.856411337852478, 8.5000030696392059, 56.500011682510376), FVector(1.0000001192093035, 0.99999993384986863, 0.99999983752724697)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ShockAxis(TEXT("/Game/MotoMorini/Meshes/SM_MM_ShockAxis.SM_MM_ShockAxis"));
+    if (Asset_ShockAxis.Succeeded())
+    {
+        ShockAxis->SetStaticMesh(Asset_ShockAxis.Object);
+    }
+
+    ShockSpring = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShockSpring"));
+    ShockSpring->SetupAttachment(Chassis);
+    ShockSpring->SetMobility(EComponentMobility::Movable);
+    ShockSpring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ShockSpring->SetRelativeTransform(FTransform(FQuat(-0.35355349484394694, 0.35355353690953106, -0.61237239698958235, 0.61237232973708478), FVector(47.856402397155762, 8.5000023245811462, 56.500011682510376), FVector(1.0000000000000062, 0.99999984444293466, 0.99999981464062992)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ShockSpring(TEXT("/Game/MotoMorini/Meshes/SM_MM_ShockSpring.SM_MM_ShockSpring"));
+    if (Asset_ShockSpring.Succeeded())
+    {
+        ShockSpring->SetStaticMesh(Asset_ShockSpring.Object);
+    }
+
+    ThrottleGrip = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ThrottleGrip"));
+    ThrottleGrip->SetupAttachment(Steering);
+    ThrottleGrip->SetMobility(EComponentMobility::Movable);
+    ThrottleGrip->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ThrottleGrip->SetRelativeTransform(FTransform(FQuat(-0.67403382288441094, 0.091158499111882355, 0.2137249925957081, 0.70120621873130851), FVector(-1.8742246044303068, 32.850000066694584, 42.035111423198288), FVector(0.99999991805998389, 1.0000001192092909, 1.0000001019611329)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ThrottleGrip(TEXT("/Game/MotoMorini/Meshes/SM_MM_ThrottleGrip.SM_MM_ThrottleGrip"));
+    if (Asset_ThrottleGrip.Succeeded())
+    {
+        ThrottleGrip->SetStaticMesh(Asset_ThrottleGrip.Object);
+    }
+
+    FrontWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontWheel"));
+    FrontWheel->SetupAttachment(FrontSuspension);
+    FrontWheel->SetMobility(EComponentMobility::Movable);
+    FrontWheel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrontWheel->SetRelativeTransform(FTransform(FQuat(3.6324116447132929e-08, 0.2164396487807172, 8.0528585449247967e-09, 0.97629599939551004), FVector(-1.3323031728609812e-05, 2.7086809603243277e-14, -3.6401174393161237e-07), FVector(0.99999998607047602, 0.99999999999999734, 0.99999998607047336)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_FrontWheel(TEXT("/Game/MotoMorini/Meshes/SM_MM_FrontWheel.SM_MM_FrontWheel"));
+    if (Asset_FrontWheel.Succeeded())
+    {
+        FrontWheel->SetStaticMesh(Asset_FrontWheel.Object);
+    }
+
+    ChainInnerPlate = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ChainInnerPlate"));
+    ChainInnerPlate->SetupAttachment(MotorcycleRoot);
+    ChainInnerPlate->SetMobility(EComponentMobility::Movable);
+    ChainInnerPlate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ChainInnerPlate(TEXT("/Game/MotoMorini/Meshes/SM_MM_ChainInnerPlate.SM_MM_ChainInnerPlate"));
+    if (Asset_ChainInnerPlate.Succeeded())
+    {
+        ChainInnerPlate->SetStaticMesh(Asset_ChainInnerPlate.Object);
+    }
+
+    ChainOuterPlate = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ChainOuterPlate"));
+    ChainOuterPlate->SetupAttachment(MotorcycleRoot);
+    ChainOuterPlate->SetMobility(EComponentMobility::Movable);
+    ChainOuterPlate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ChainOuterPlate(TEXT("/Game/MotoMorini/Meshes/SM_MM_ChainOuterPlate.SM_MM_ChainOuterPlate"));
+    if (Asset_ChainOuterPlate.Succeeded())
+    {
+        ChainOuterPlate->SetStaticMesh(Asset_ChainOuterPlate.Object);
+    }
+
+    ChainPin = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ChainPin"));
+    ChainPin->SetupAttachment(MotorcycleRoot);
+    ChainPin->SetMobility(EComponentMobility::Movable);
+    ChainPin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ChainPin(TEXT("/Game/MotoMorini/Meshes/SM_MM_ChainPin.SM_MM_ChainPin"));
+    if (Asset_ChainPin.Succeeded())
+    {
+        ChainPin->SetStaticMesh(Asset_ChainPin.Object);
+    }
+
+    ChainRoller = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ChainRoller"));
+    ChainRoller->SetupAttachment(MotorcycleRoot);
+    ChainRoller->SetMobility(EComponentMobility::Movable);
+    ChainRoller->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ChainRoller(TEXT("/Game/MotoMorini/Meshes/SM_MM_ChainRoller.SM_MM_ChainRoller"));
+    if (Asset_ChainRoller.Succeeded())
+    {
+        ChainRoller->SetStaticMesh(Asset_ChainRoller.Object);
+    }
+
+    ChainSeal = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ChainSeal"));
+    ChainSeal->SetupAttachment(MotorcycleRoot);
+    ChainSeal->SetMobility(EComponentMobility::Movable);
+    ChainSeal->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ChainSeal(TEXT("/Game/MotoMorini/Meshes/SM_MM_ChainSeal.SM_MM_ChainSeal"));
+    if (Asset_ChainSeal.Succeeded())
+    {
+        ChainSeal->SetStaticMesh(Asset_ChainSeal.Object);
+    }
+
+}

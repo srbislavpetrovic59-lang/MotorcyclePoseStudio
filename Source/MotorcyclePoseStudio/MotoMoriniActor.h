@@ -1,0 +1,112 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "MotoMoriniActor.generated.h"
+
+class USceneComponent;
+class UStaticMeshComponent;
+class UInstancedStaticMeshComponent;
+
+UCLASS(Blueprintable)
+class MOTORCYCLEPOSESTUDIO_API AMotoMoriniActor : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    AMotoMoriniActor();
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<USceneComponent> MotorcycleRoot;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> Chassis;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> FrontSprocket;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> GearShiftLever;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> PassengerFootpeg_L;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> PassengerFootpeg_R;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> RearBrakePedal;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> RearIndicator_L;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> RearIndicator_R;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> RearSwingarm;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> SideStand;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> SideStandSpring;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> Steering;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> TailLightLens;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> ClutchLever;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> DashboardScreen;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> FrontBrakeLever;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> FrontIndicator_L;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> FrontIndicator_R;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> FrontSuspension;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> HeadlightLens;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> RearWheel;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> ShockAxis;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> ShockSpring;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> ThrottleGrip;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UStaticMeshComponent> FrontWheel;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UInstancedStaticMeshComponent> ChainInnerPlate;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UInstancedStaticMeshComponent> ChainOuterPlate;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UInstancedStaticMeshComponent> ChainPin;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UInstancedStaticMeshComponent> ChainRoller;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
+    TObjectPtr<UInstancedStaticMeshComponent> ChainSeal;
+
+};
