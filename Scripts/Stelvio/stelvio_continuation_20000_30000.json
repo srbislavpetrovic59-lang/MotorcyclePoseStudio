@@ -1,0 +1,21 @@
+{
+    "csv_start": 20000,
+    "csv_end": 30000,
+    "control_indices": [
+        9999,
+        10000,
+        10900,
+        12500,
+        15000,
+        17500,
+        19100,
+        20000,
+        21439,
+        24394,
+        30000
+    ],
+    "max_error_cm": 1.2032639563873608,
+    "worst_point": 23475,
+    "spline_point_type": "CURVE",
+    "coordinate_space": "WORLD"
+}
