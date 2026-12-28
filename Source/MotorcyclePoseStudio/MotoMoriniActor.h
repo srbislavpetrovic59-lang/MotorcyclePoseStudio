@@ -16,6 +16,17 @@ class MOTORCYCLEPOSESTUDIO_API AMotoMoriniActor : public AActor
 public:
     AMotoMoriniActor();
 
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Steering")
+    void SetSteeringAngle(float AngleDegrees);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Steering")
+    float GetSteeringAngle() const { return SteeringAngleDegrees; }
+
+private:
+    float SteeringAngleDegrees = 0.0f;
+
+public:
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle")
     TObjectPtr<USceneComponent> MotorcycleRoot;
 

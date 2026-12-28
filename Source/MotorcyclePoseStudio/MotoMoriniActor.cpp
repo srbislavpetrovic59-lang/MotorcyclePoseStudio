@@ -339,3 +339,34 @@ AMotoMoriniActor::AMotoMoriniActor()
     }
 
 }
+
+
+void AMotoMoriniActor::SetSteeringAngle(float AngleDegrees)
+{
+    if (!Steering || !FMath::IsFinite(AngleDegrees))
+    {
+        return;
+    }
+
+    SteeringAngleDegrees = FMath::Clamp(
+        AngleDegrees, -30.0f, 30.0f
+    );
+
+    const FQuat NeutralRotation = FQuat(
+        -3.6324114049965069e-08,
+        -0.21643965014374694,
+        -8.0528635834923062e-09,
+         0.97629599909333376
+    ).GetNormalized();
+
+    const FQuat DeltaRotation(
+        FVector::UpVector,
+        FMath::DegreesToRadians(
+            static_cast<double>(SteeringAngleDegrees)
+        )
+    );
+
+    Steering->SetRelativeRotation(
+        (NeutralRotation * DeltaRotation).GetNormalized()
+    );
+}
