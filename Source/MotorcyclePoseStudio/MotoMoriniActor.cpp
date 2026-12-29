@@ -261,7 +261,7 @@ AMotoMoriniActor::AMotoMoriniActor()
     ShockSpring->SetMobility(EComponentMobility::Movable);
     ShockSpring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     ShockSpring->SetRelativeTransform(FTransform(FQuat(-0.35355349484394694, 0.35355353690953106, -0.61237239698958235, 0.61237232973708478), FVector(47.856402397155762, 8.5000023245811462, 56.500011682510376), FVector(1.0000000000000062, 0.99999984444293466, 0.99999981464062992)));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ShockSpring(TEXT("/Game/MotoMorini/Meshes/SM_MM_ShockSpring.SM_MM_ShockSpring"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asset_ShockSpring(TEXT("/Game/MotoMorini/Meshes/SM_MM_ShockSpring_3174.SM_MM_ShockSpring_3174"));
     if (Asset_ShockSpring.Succeeded())
     {
         ShockSpring->SetStaticMesh(Asset_ShockSpring.Object);
@@ -473,6 +473,44 @@ void AMotoMoriniActor::UpdateChain(double RearAngleDegrees)
         Phase += LinkCount;
     }
 
+    const FVector Pivot(56.999999284744263, 0.0, 38.999998569488525);
+    const FVector RearCenter0(0.0, -9.1999992728233337, 31.189998984336853);
+
+    const FQuat SwingRotation(
+        FVector::RightVector,
+        FMath::DegreesToRadians(
+            static_cast<double>(RearSwingarmAngleDegrees)));
+
+    const FVector RearDelta =
+        Pivot + SwingRotation.RotateVector(RearCenter0 - Pivot)
+        - RearCenter0;
+
+    FVector DynamicPins[LinkCount];
+
+    for (int32 I = 0; I < LinkCount; ++I)
+    {
+        double Weight = 0.0;
+
+        if (I <= 25)
+        {
+            Weight = 1.0;
+        }
+        else if (I < 68)
+        {
+            Weight = (68.0 - I) / 43.0;
+        }
+        else if (I <= 75)
+        {
+            Weight = 0.0;
+        }
+        else
+        {
+            Weight = (I - 75.0) / 39.0;
+        }
+
+        DynamicPins[I] = NeutralPins[I] + Weight * RearDelta;
+    }
+
     FVector Positions[LinkCount];
 
     for (int32 I = 0; I < LinkCount; ++I)
@@ -482,8 +520,8 @@ void AMotoMoriniActor::UpdateChain(double RearAngleDegrees)
         const double Alpha = S - Base;
 
         Positions[I] = FMath::Lerp(
-            NeutralPins[Base % LinkCount],
-            NeutralPins[(Base + 1) % LinkCount],
+            DynamicPins[Base % LinkCount],
+            DynamicPins[(Base + 1) % LinkCount],
             Alpha
         );
     }
@@ -578,4 +616,123 @@ void AMotoMoriniActor::UpdateChain(double RearAngleDegrees)
     ApplyTransforms(ChainPin, PinTransforms);
     ApplyTransforms(ChainRoller, RollerTransforms);
     ApplyTransforms(ChainSeal, SealTransforms);
+}
+
+
+void AMotoMoriniActor::SetFrontSuspensionCompression(
+    float CompressionMm)
+{
+    if (!FrontSuspension || !FMath::IsFinite(CompressionMm))
+    {
+        return;
+    }
+
+    FrontSuspensionCompressionMm = CompressionMm;
+
+    const FVector NeutralLocation(
+        2.1541028839585743,
+        3.469955081584486e-06,
+        -47.275007398409919
+    );
+
+    const double CompressionCm =
+        static_cast<double>(CompressionMm) / 10.0;
+
+    FrontSuspension->SetRelativeLocation(
+        NeutralLocation + FVector(0.0, 0.0, CompressionCm)
+    );
+}
+
+void AMotoMoriniActor::SetRearSwingarmAngle(float AngleDegrees)
+{
+    if (!RearSwingarm || !ShockAxis || !ShockSpring ||
+        !FMath::IsFinite(AngleDegrees))
+    {
+        return;
+    }
+
+    // Neutral geometry in chassis coordinates, cm.
+    const FVector Pivot(56.999999284744263, 0.0, 38.999998569488525);
+    const FVector Lower0(34.0, 8.5, 48.5);
+    const FVector Upper(61.7128193, 8.5, 64.5);
+
+    const double AngleRad = FMath::DegreesToRadians(
+        static_cast<double>(AngleDegrees));
+
+    const FQuat SwingRotation(FVector::RightVector, AngleRad);
+
+    const FVector Lower =
+        Pivot + SwingRotation.RotateVector(Lower0 - Pivot);
+
+    const FVector Direction0 = Upper - Lower0;
+    const FVector Direction = Upper - Lower;
+
+    const double Length0 = Direction0.Size();
+    const double Length = Direction.Size();
+
+    if (Length <= KINDA_SMALL_NUMBER)
+    {
+        return;
+    }
+
+    const FVector CenterDelta = (Lower - Lower0) * 0.5;
+    const double Scale = Length / Length0;
+
+    const double Angle0 = FMath::Atan2(Direction0.X, Direction0.Z);
+    const double Angle1 = FMath::Atan2(Direction.X, Direction.Z);
+
+    const FQuat ShockRotation(
+        FVector::RightVector, Angle1 - Angle0);
+
+    const auto UpdateShock =
+        [&](UStaticMeshComponent* Component,
+            const FVector& NeutralLocation,
+            const FQuat& NeutralRotation,
+            const FVector& NeutralScale)
+    {
+        Component->SetRelativeLocation(
+            NeutralLocation + CenterDelta);
+
+        Component->SetRelativeRotation(
+            (ShockRotation * NeutralRotation).GetNormalized());
+
+        Component->SetRelativeScale3D(
+            FVector(NeutralScale.X,
+                    NeutralScale.Y,
+                    NeutralScale.Z * Scale));
+    };
+
+    RearSwingarm->SetRelativeRotation(SwingRotation);
+
+    UpdateShock(
+        ShockAxis,
+        FVector(47.856411337852478,
+                8.5000030696392059,
+                56.500011682510376),
+        FQuat(-0.3535534611073709,
+               0.3535534733706322,
+              -0.61237245041691102,
+               0.61237233247179612),
+        FVector(1.0000001192093035,
+                0.99999993384986863,
+                0.99999983752724697));
+
+    UpdateShock(
+        ShockSpring,
+        FVector(47.856402397155762,
+                8.5000023245811462,
+                56.500011682510376),
+        FQuat(-0.35355349484394694,
+               0.35355353690953106,
+              -0.61237239698958235,
+               0.61237232973708478),
+        FVector(1.0000000000000062,
+                0.99999984444293466,
+                0.99999981464062992));
+
+    RearSwingarmAngleDegrees = AngleDegrees;
+    RearShockCompressionMm =
+        static_cast<float>((Length0 - Length) * 10.0);
+
+    UpdateChain(RearWheelAngleDegrees);
 }

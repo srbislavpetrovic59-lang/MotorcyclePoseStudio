@@ -34,11 +34,21 @@ private:
     float SteeringAngleDegrees = 0.0f;
 
     float FrontWheelAngleDegrees = 0.0f;
+    float FrontSuspensionCompressionMm = 0.0f;
     float RearWheelAngleDegrees = 0.0f;
 
 public:
     UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
     void SetFrontWheelAngle(float AngleDegrees);
+
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Suspension")
+    void SetFrontSuspensionCompression(float CompressionMm);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Suspension")
+    float GetFrontSuspensionCompression() const
+    {
+        return FrontSuspensionCompressionMm;
+    }
 
     UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
     void SetRearWheelAngle(float AngleDegrees);
@@ -48,6 +58,21 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Motorcycle|Drivetrain")
     float GetRearWheelAngle() const { return RearWheelAngleDegrees; }
+
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Suspension")
+    void SetRearSwingarmAngle(float AngleDegrees);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Suspension")
+    float GetRearSwingarmAngle() const { return RearSwingarmAngleDegrees; }
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Suspension")
+    float GetRearShockCompression() const { return RearShockCompressionMm; }
+
+private:
+
+    float RearSwingarmAngleDegrees = 0.0f;
+    float RearShockCompressionMm = 0.0f;
+
 
 
 public:
