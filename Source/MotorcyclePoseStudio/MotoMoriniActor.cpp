@@ -1,3 +1,4 @@
+#include "MotoMoriniChainPath.h"
 #include "MotoMoriniActor.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -369,4 +370,212 @@ void AMotoMoriniActor::SetSteeringAngle(float AngleDegrees)
     Steering->SetRelativeRotation(
         (NeutralRotation * DeltaRotation).GetNormalized()
     );
+}
+
+void AMotoMoriniActor::SetFrontWheelAngle(float AngleDegrees)
+{
+    if (!FrontWheel || !FMath::IsFinite(AngleDegrees))
+    {
+        return;
+    }
+
+    FrontWheelAngleDegrees = AngleDegrees;
+
+    const FQuat NeutralRotation = FQuat(
+        3.6324116447132929e-08,
+        0.2164396487807172,
+        8.0528585449247967e-09,
+        0.97629599939551004
+    ).GetNormalized();
+
+    const double WrappedAngle =
+        FMath::Fmod(static_cast<double>(AngleDegrees), 360.0);
+
+    const FQuat DeltaRotation(
+        FVector::RightVector,
+        FMath::DegreesToRadians(WrappedAngle)
+    );
+
+    FrontWheel->SetRelativeRotation(
+        (NeutralRotation * DeltaRotation).GetNormalized()
+    );
+}
+
+
+void AMotoMoriniActor::SetRearWheelAngle(float AngleDegrees)
+{
+    if (!RearWheel || !FrontSprocket ||
+        !FMath::IsFinite(AngleDegrees))
+    {
+        return;
+    }
+
+    RearWheelAngleDegrees = AngleDegrees;
+
+    constexpr double FinalDriveRatio = 46.0 / 15.0;
+
+    const double RearAngle =
+        FMath::Fmod(static_cast<double>(AngleDegrees), 360.0);
+
+    const double SprocketAngle =
+        FMath::Fmod(
+            static_cast<double>(AngleDegrees) * FinalDriveRatio,
+            360.0
+        );
+
+    const FQuat RearRotation(
+        FVector::RightVector,
+        FMath::DegreesToRadians(RearAngle)
+    );
+
+    const FQuat SprocketRotation(
+        FVector::RightVector,
+        FMath::DegreesToRadians(SprocketAngle)
+    );
+
+    RearWheel->SetRelativeRotation(
+        RearRotation.GetNormalized()
+    );
+
+    FrontSprocket->SetRelativeRotation(
+        SprocketRotation.GetNormalized()
+    );
+
+    UpdateChain(static_cast<double>(AngleDegrees));
+}
+
+void AMotoMoriniActor::OnConstruction(
+    const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    UpdateChain(static_cast<double>(RearWheelAngleDegrees));
+}
+
+
+void AMotoMoriniActor::UpdateChain(double RearAngleDegrees)
+{
+    using namespace MotoMoriniChain;
+
+    if (!ChainInnerPlate || !ChainOuterPlate ||
+        !ChainPin || !ChainRoller || !ChainSeal ||
+        !FMath::IsFinite(RearAngleDegrees))
+    {
+        return;
+    }
+
+    double Phase = FMath::Fmod(
+        -RearAngleDegrees * RearTeeth / 360.0,
+        static_cast<double>(LinkCount)
+    );
+
+    if (Phase < 0.0)
+    {
+        Phase += LinkCount;
+    }
+
+    FVector Positions[LinkCount];
+
+    for (int32 I = 0; I < LinkCount; ++I)
+    {
+        const double S = I + Phase;
+        const int32 Base = FMath::FloorToInt(S);
+        const double Alpha = S - Base;
+
+        Positions[I] = FMath::Lerp(
+            NeutralPins[Base % LinkCount],
+            NeutralPins[(Base + 1) % LinkCount],
+            Alpha
+        );
+    }
+
+    TArray<FTransform> InnerTransforms;
+    TArray<FTransform> OuterTransforms;
+    TArray<FTransform> PinTransforms;
+    TArray<FTransform> RollerTransforms;
+    TArray<FTransform> SealTransforms;
+
+    InnerTransforms.Reserve(LinkCount);
+    OuterTransforms.Reserve(LinkCount);
+    PinTransforms.Reserve(LinkCount);
+    RollerTransforms.Reserve(LinkCount);
+    SealTransforms.Reserve(2 * LinkCount);
+
+    for (int32 I = 0; I < LinkCount; ++I)
+    {
+        const FVector& P = Positions[I];
+        const FVector& Q = Positions[(I + 1) % LinkCount];
+
+        PinTransforms.Emplace(
+            FQuat::Identity, P, FVector::OneVector
+        );
+
+        RollerTransforms.Emplace(
+            FQuat::Identity, P, FVector::OneVector
+        );
+
+        SealTransforms.Emplace(
+            FQuat::Identity,
+            P + FVector(0.0, 0.5925, 0.0),
+            FVector::OneVector
+        );
+
+        SealTransforms.Emplace(
+            FQuat::Identity,
+            P - FVector(0.0, 0.5925, 0.0),
+            FVector::OneVector
+        );
+
+        const FVector Mid = (P + Q) * 0.5;
+        const FVector D = Q - P;
+
+        const double Angle = FMath::Atan2(-D.Z, D.X);
+
+        const FQuat Rotation(
+            FVector::RightVector, Angle
+        );
+
+        const bool bInner = (I % 2 == 0);
+        const double Offset = bInner ? 0.4175 : 0.7675;
+
+        TArray<FTransform>& Plates =
+            bInner ? InnerTransforms : OuterTransforms;
+
+        Plates.Emplace(
+            Rotation,
+            Mid + FVector(0.0, Offset, 0.0),
+            FVector::OneVector
+        );
+
+        Plates.Emplace(
+            Rotation,
+            Mid - FVector(0.0, Offset, 0.0),
+            FVector::OneVector
+        );
+    }
+
+    auto ApplyTransforms = [](
+        UInstancedStaticMeshComponent* Component,
+        const TArray<FTransform>& Transforms)
+    {
+        if (Component->GetInstanceCount() != Transforms.Num())
+        {
+            Component->ClearInstances();
+
+            Component->AddInstances(
+                Transforms, false, false, false
+            );
+        }
+        else
+        {
+            Component->BatchUpdateInstancesTransforms(
+                0, Transforms, false, true, true
+            );
+        }
+    };
+
+    ApplyTransforms(ChainInnerPlate, InnerTransforms);
+    ApplyTransforms(ChainOuterPlate, OuterTransforms);
+    ApplyTransforms(ChainPin, PinTransforms);
+    ApplyTransforms(ChainRoller, RollerTransforms);
+    ApplyTransforms(ChainSeal, SealTransforms);
 }

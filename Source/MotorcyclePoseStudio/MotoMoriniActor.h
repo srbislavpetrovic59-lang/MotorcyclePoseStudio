@@ -16,6 +16,14 @@ class MOTORCYCLEPOSESTUDIO_API AMotoMoriniActor : public AActor
 public:
     AMotoMoriniActor();
 
+    virtual void OnConstruction(const FTransform& Transform) override;
+
+private:
+    void UpdateChain(double RearAngleDegrees);
+
+public:
+
+
     UFUNCTION(BlueprintCallable, Category="Motorcycle|Steering")
     void SetSteeringAngle(float AngleDegrees);
 
@@ -24,6 +32,23 @@ public:
 
 private:
     float SteeringAngleDegrees = 0.0f;
+
+    float FrontWheelAngleDegrees = 0.0f;
+    float RearWheelAngleDegrees = 0.0f;
+
+public:
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
+    void SetFrontWheelAngle(float AngleDegrees);
+
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
+    void SetRearWheelAngle(float AngleDegrees);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Drivetrain")
+    float GetFrontWheelAngle() const { return FrontWheelAngleDegrees; }
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Drivetrain")
+    float GetRearWheelAngle() const { return RearWheelAngleDegrees; }
+
 
 public:
 
