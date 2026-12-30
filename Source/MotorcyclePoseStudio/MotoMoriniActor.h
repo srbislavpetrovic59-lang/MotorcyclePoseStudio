@@ -53,6 +53,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
     void SetRearWheelAngle(float AngleDegrees);
 
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
+    void UpdateWheelAnimation(float SpeedCmPerSecond, float DeltaSeconds);
+
     UFUNCTION(BlueprintPure, Category="Motorcycle|Drivetrain")
     float GetFrontWheelAngle() const { return FrontWheelAngleDegrees; }
 
@@ -61,6 +64,31 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Motorcycle|Suspension")
     void SetRearSwingarmAngle(float AngleDegrees);
+
+    UFUNCTION(BlueprintCallable, Category = "Motorcycle|Controls")
+    void SetClutchProgress(float Progress);
+
+    UFUNCTION(BlueprintCallable, Category = "Motorcycle|Controls")
+    void SetThrottleProgress(float Progress);
+
+    UFUNCTION(BlueprintCallable, Category = "Motorcycle|Controls")
+    void SetFrontBrakeProgress(float Progress);
+
+    UFUNCTION(BlueprintCallable, Category = "Motorcycle|Controls")
+    void SetRearBrakeProgress(float Progress);
+
+    UFUNCTION(BlueprintCallable, Category = "Motorcycle|Controls")
+    void SetGearShiftProgress(float Progress);
+
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Controls")
+    void UpdateGearShiftAnimation(int32 CurrentGear, float DeltaSeconds);
+
+private:
+    bool bGearAnimationInitialized = false;
+    int32 PreviousAnimationGear = 0;
+    float GearAnimationTimeRemaining = 0.0f;
+
+public:
 
     UFUNCTION(BlueprintPure, Category="Motorcycle|Suspension")
     float GetRearSwingarmAngle() const { return RearSwingarmAngleDegrees; }

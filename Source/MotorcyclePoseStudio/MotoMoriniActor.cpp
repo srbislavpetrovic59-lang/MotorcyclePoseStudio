@@ -736,3 +736,177 @@ void AMotoMoriniActor::SetRearSwingarmAngle(float AngleDegrees)
 
     UpdateChain(RearWheelAngleDegrees);
 }
+
+
+void AMotoMoriniActor::UpdateWheelAnimation(
+    float SpeedCmPerSecond, float DeltaSeconds)
+{
+    if (!FMath::IsFinite(SpeedCmPerSecond) ||
+        !FMath::IsFinite(DeltaSeconds) ||
+        DeltaSeconds <= 0.0f ||
+        SpeedCmPerSecond <= 0.0f)
+    {
+        return;
+    }
+
+    constexpr double FrontRadiusCm = 31.26;
+    constexpr double RearRadiusCm = 31.19;
+
+    const double DistanceCm =
+        static_cast<double>(SpeedCmPerSecond) * DeltaSeconds;
+
+    const double FrontDelta =
+        FMath::RadiansToDegrees(DistanceCm / FrontRadiusCm);
+
+    const double RearDelta =
+        FMath::RadiansToDegrees(DistanceCm / RearRadiusCm);
+
+    SetFrontWheelAngle(
+        static_cast<float>(FrontWheelAngleDegrees + FrontDelta));
+
+    SetRearWheelAngle(
+        static_cast<float>(RearWheelAngleDegrees + RearDelta));
+}
+
+
+void AMotoMoriniActor::SetClutchProgress(float Progress)
+{
+    if (!ClutchLever || !FMath::IsFinite(Progress))
+        return;
+
+    const FQuat Neutral(
+        3.6324116365043048e-08,
+        0.21643965014374691,
+        8.0528576117939729e-09,
+        0.97629599909333364);
+
+    const double Angle =
+        -15.0 * FMath::Clamp(Progress, 0.0f, 1.0f);
+
+    const FQuat Delta(
+        FVector::UpVector,
+        FMath::DegreesToRadians(Angle));
+
+    ClutchLever->SetRelativeRotation(
+        (Neutral.GetNormalized() * Delta).GetNormalized());
+}
+
+void AMotoMoriniActor::SetThrottleProgress(float Progress)
+{
+    if (!ThrottleGrip || !FMath::IsFinite(Progress))
+        return;
+
+    const FQuat Neutral(
+        -0.67403382288441094,
+        0.091158499111882355,
+        0.2137249925957081,
+        0.70120621873130851);
+
+    const double Angle =
+        -60.0 * FMath::Clamp(Progress, 0.0f, 1.0f);
+
+    const FQuat Delta(
+        FVector::UpVector,
+        FMath::DegreesToRadians(Angle));
+
+    ThrottleGrip->SetRelativeRotation(
+        (Neutral.GetNormalized() * Delta).GetNormalized());
+}
+
+void AMotoMoriniActor::SetFrontBrakeProgress(float Progress)
+{
+    if (!FrontBrakeLever || !FMath::IsFinite(Progress))
+        return;
+
+    const FQuat Neutral(
+        3.6324116365043048e-08,
+        0.21643965014374691,
+        8.0528576117939729e-09,
+        0.97629599909333364);
+
+    const double Angle =
+        15.0 * FMath::Clamp(Progress, 0.0f, 1.0f);
+
+    const FQuat Delta(
+        FVector::UpVector,
+        FMath::DegreesToRadians(Angle));
+
+    FrontBrakeLever->SetRelativeRotation(
+        (Neutral.GetNormalized() * Delta).GetNormalized());
+}
+
+void AMotoMoriniActor::SetRearBrakeProgress(float Progress)
+{
+    if (!RearBrakePedal || !FMath::IsFinite(Progress))
+        return;
+
+    const double Angle =
+        12.0 * FMath::Clamp(Progress, 0.0f, 1.0f);
+
+    const FQuat Delta(
+        FVector::RightVector,
+        FMath::DegreesToRadians(Angle));
+
+    RearBrakePedal->SetRelativeRotation(
+        Delta.GetNormalized());
+}
+
+void AMotoMoriniActor::SetGearShiftProgress(float Progress)
+{
+    if (!GearShiftLever || !FMath::IsFinite(Progress))
+        return;
+
+    const double Angle =
+        12.0 * FMath::Clamp(Progress, -1.0f, 1.0f);
+
+    const FQuat Delta(
+        FVector::RightVector,
+        FMath::DegreesToRadians(Angle));
+
+    GearShiftLever->SetRelativeRotation(
+        Delta.GetNormalized());
+}
+
+
+void AMotoMoriniActor::UpdateGearShiftAnimation(
+    int32 CurrentGear, float DeltaSeconds)
+{
+    if (!FMath::IsFinite(DeltaSeconds) ||
+        DeltaSeconds <= 0.0f)
+    {
+        return;
+    }
+
+    if (!bGearAnimationInitialized)
+    {
+        PreviousAnimationGear = CurrentGear;
+        bGearAnimationInitialized = true;
+        SetGearShiftProgress(0.0f);
+        return;
+    }
+
+    if (CurrentGear != PreviousAnimationGear)
+    {
+        const float Direction =
+            (PreviousAnimationGear == 0 && CurrentGear == 1) ? 1.0f :
+            (PreviousAnimationGear == 1 && CurrentGear == 0) ? -1.0f :
+            (CurrentGear > PreviousAnimationGear ? -1.0f : 1.0f);
+
+        PreviousAnimationGear = CurrentGear;
+        GearAnimationTimeRemaining = 0.15f;
+
+        SetGearShiftProgress(Direction);
+        return;
+    }
+
+    if (GearAnimationTimeRemaining > 0.0f)
+    {
+        GearAnimationTimeRemaining = FMath::Max(
+            0.0f, GearAnimationTimeRemaining - DeltaSeconds);
+
+        if (GearAnimationTimeRemaining <= 0.0f)
+        {
+            SetGearShiftProgress(0.0f);
+        }
+    }
+}
