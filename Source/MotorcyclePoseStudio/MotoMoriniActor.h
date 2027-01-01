@@ -102,6 +102,26 @@ public:
     UFUNCTION(BlueprintCallable, Category="Motorcycle|Drivetrain")
     void UpdateWheelAnimation(float SpeedCmPerSecond, float DeltaSeconds);
 
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Engine")
+    void UpdateEngineSimulation(
+        float SpeedCmPerSecond,
+        int32 CurrentGear,
+        float ThrottleProgress,
+        float ClutchProgress,
+        float DeltaSeconds);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Engine")
+    float GetEngineRPM() const { return EngineRPM; }
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Engine")
+    float GetTransmissionRPM() const { return TransmissionRPM; }
+
+private:
+    float EngineRPM = 1500.0f;
+    float TransmissionRPM = 0.0f;
+
+public:
+
     UFUNCTION(BlueprintPure, Category="Motorcycle|Drivetrain")
     float GetFrontWheelAngle() const { return FrontWheelAngleDegrees; }
 

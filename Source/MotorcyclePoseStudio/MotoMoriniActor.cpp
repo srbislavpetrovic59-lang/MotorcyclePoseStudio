@@ -1140,3 +1140,83 @@ void AMotoMoriniActor::BeginPlay()
     SetHeadlightMode(0);
     SetIndicatorMode(0);
 }
+
+
+void AMotoMoriniActor::UpdateEngineSimulation(
+    float SpeedCmPerSecond,
+    int32 CurrentGear,
+    float ThrottleProgress,
+    float ClutchProgress,
+    float DeltaSeconds)
+{
+    if (!FMath::IsFinite(SpeedCmPerSecond) ||
+        !FMath::IsFinite(ThrottleProgress) ||
+        !FMath::IsFinite(ClutchProgress) ||
+        !FMath::IsFinite(DeltaSeconds) ||
+        DeltaSeconds <= 0.0f)
+    {
+        return;
+    }
+
+    constexpr float IdleRPM = 1500.0f;
+    constexpr float FreeRevLimitRPM = 9000.0f;
+    constexpr float RearRadiusCm = 31.19f;
+    constexpr float PrimaryRatio = 2.095f;
+    constexpr float FinalRatio = 46.0f / 15.0f;
+
+    // Provisional gearbox ratios based on CF650.
+    constexpr float GearRatios[6] = {
+        2.353f, 1.714f, 1.333f,
+        1.111f, 0.966f, 0.852f
+    };
+
+    const float Throttle =
+        FMath::Clamp(ThrottleProgress, 0.0f, 1.0f);
+
+    const float Clutch =
+        FMath::Clamp(ClutchProgress, 0.0f, 1.0f);
+
+    const float Speed =
+        FMath::Max(0.0f, SpeedCmPerSecond);
+
+    const bool bInGear =
+        CurrentGear >= 1 && CurrentGear <= 6;
+
+    TransmissionRPM = 0.0f;
+
+    if (bInGear)
+    {
+        const float WheelRPM =
+            60.0f * Speed / (2.0f * PI * RearRadiusCm);
+
+        TransmissionRPM =
+            WheelRPM * PrimaryRatio *
+            GearRatios[CurrentGear - 1] * FinalRatio;
+    }
+
+    const float FreeRPM =
+        FMath::Lerp(IdleRPM, FreeRevLimitRPM, Throttle);
+
+    const float Coupling =
+        bInGear
+            ? FMath::GetMappedRangeValueClamped(
+                FVector2D(0.333, 0.733),
+                FVector2D(1.0, 0.0),
+                static_cast<double>(Clutch))
+            : 0.0f;
+
+    const float CoupledRPM =
+        FMath::Max(IdleRPM, TransmissionRPM);
+
+    const float TargetRPM =
+        FMath::Lerp(FreeRPM, CoupledRPM, Coupling);
+
+    const float ResponseRate =
+        TargetRPM > EngineRPM ? 4.0f : 3.0f;
+
+    const float Alpha =
+        1.0f - FMath::Exp(-ResponseRate * DeltaSeconds);
+
+    EngineRPM =
+        FMath::Lerp(EngineRPM, TargetRPM, Alpha);
+}
