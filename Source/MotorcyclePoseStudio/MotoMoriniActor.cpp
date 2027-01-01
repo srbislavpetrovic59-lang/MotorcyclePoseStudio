@@ -1,7 +1,10 @@
+#include "TimerManager.h"
 #include "MotoMoriniChainPath.h"
 #include "MotoMoriniActor.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
@@ -23,6 +26,14 @@ AMotoMoriniActor::AMotoMoriniActor()
     if (Asset_Chassis.Succeeded())
     {
         Chassis->SetStaticMesh(Asset_Chassis.Object);
+    }
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Asset_LicensePlate(
+        TEXT("/Game/MotoMorini/Materials/M_MM_LicensePlate_3190.M_MM_LicensePlate_3190"));
+
+    if (Asset_LicensePlate.Succeeded())
+    {
+        Chassis->SetMaterial(12, Asset_LicensePlate.Object);
     }
 
     FrontSprocket = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontSprocket"));
@@ -233,6 +244,59 @@ AMotoMoriniActor::AMotoMoriniActor()
     {
         HeadlightLens->SetStaticMesh(Asset_HeadlightLens.Object);
     }
+
+    const FVector BeamLocation =
+        HeadlightLens->GetRelativeLocation() +
+        HeadlightLens->GetRelativeRotation().RotateVector(
+            FVector(1.5, 0.0, 0.0));
+
+    HeadlightLowBeam =
+        CreateDefaultSubobject<USpotLightComponent>(
+            TEXT("HeadlightLowBeam"));
+
+    HeadlightLowBeam->SetupAttachment(Steering);
+    HeadlightLowBeam->SetMobility(EComponentMobility::Movable);
+    HeadlightLowBeam->SetRelativeLocation(BeamLocation);
+    HeadlightLowBeam->SetRelativeRotation(FRotator(-27.0, 0.0, 0.0));
+    HeadlightLowBeam->SetIntensityUnits(ELightUnits::Lumens);
+    HeadlightLowBeam->SetIntensity(1200.0f);
+    HeadlightLowBeam->SetAttenuationRadius(6000.0f);
+    HeadlightLowBeam->SetInnerConeAngle(15.0f);
+    HeadlightLowBeam->SetOuterConeAngle(35.0f);
+    HeadlightLowBeam->SetUseTemperature(true);
+    HeadlightLowBeam->SetTemperature(5500.0f);
+    HeadlightLowBeam->SetVisibility(false);
+
+    HeadlightHighBeam =
+        CreateDefaultSubobject<USpotLightComponent>(
+            TEXT("HeadlightHighBeam"));
+
+    HeadlightHighBeam->SetupAttachment(Steering);
+    HeadlightHighBeam->SetMobility(EComponentMobility::Movable);
+    HeadlightHighBeam->SetRelativeLocation(BeamLocation);
+    HeadlightHighBeam->SetRelativeRotation(FRotator(-25.0, 0.0, 0.0));
+    HeadlightHighBeam->SetIntensityUnits(ELightUnits::Lumens);
+    HeadlightHighBeam->SetIntensity(2000.0f);
+    HeadlightHighBeam->SetAttenuationRadius(15000.0f);
+    HeadlightHighBeam->SetInnerConeAngle(8.0f);
+    HeadlightHighBeam->SetOuterConeAngle(20.0f);
+    HeadlightHighBeam->SetUseTemperature(true);
+    HeadlightHighBeam->SetTemperature(5500.0f);
+    HeadlightHighBeam->SetVisibility(false);
+
+    LicensePlateLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("LicensePlateLight"));
+    LicensePlateLight->SetupAttachment(Chassis);
+    LicensePlateLight->SetMobility(EComponentMobility::Movable);
+    LicensePlateLight->SetRelativeLocation(FVector(-20.0, 0.0, 78.0));
+    LicensePlateLight->SetRelativeRotation(FRotator(-78.0, 0.0, 0.0));
+    LicensePlateLight->SetIntensityUnits(ELightUnits::Lumens);
+    LicensePlateLight->SetIntensity(0.03f);
+    LicensePlateLight->SetAttenuationRadius(25.0f);
+    LicensePlateLight->SetInnerConeAngle(25.0f);
+    LicensePlateLight->SetOuterConeAngle(55.0f);
+    LicensePlateLight->SetUseTemperature(true);
+    LicensePlateLight->SetTemperature(5000.0f);
+    LicensePlateLight->SetVisibility(false);
 
     RearWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearWheel"));
     RearWheel->SetupAttachment(RearSwingarm);
@@ -815,6 +879,17 @@ void AMotoMoriniActor::SetThrottleProgress(float Progress)
 
 void AMotoMoriniActor::SetFrontBrakeProgress(float Progress)
 {
+    if (FMath::IsFinite(Progress))
+    {
+        const bool bActive = Progress >= 0.05f;
+
+        if (bFrontBrakeLightActive != bActive)
+        {
+            bFrontBrakeLightActive = bActive;
+            UpdateTailLight();
+        }
+    }
+
     if (!FrontBrakeLever || !FMath::IsFinite(Progress))
         return;
 
@@ -837,6 +912,17 @@ void AMotoMoriniActor::SetFrontBrakeProgress(float Progress)
 
 void AMotoMoriniActor::SetRearBrakeProgress(float Progress)
 {
+    if (FMath::IsFinite(Progress))
+    {
+        const bool bActive = Progress >= 0.05f;
+
+        if (bRearBrakeLightActive != bActive)
+        {
+            bRearBrakeLightActive = bActive;
+            UpdateTailLight();
+        }
+    }
+
     if (!RearBrakePedal || !FMath::IsFinite(Progress))
         return;
 
@@ -909,4 +995,148 @@ void AMotoMoriniActor::UpdateGearShiftAnimation(
             SetGearShiftProgress(0.0f);
         }
     }
+}
+
+
+void AMotoMoriniActor::SetHeadlightMode(int32 Mode)
+{
+    HeadlightMode = FMath::Clamp(Mode, 0, 2);
+
+    HeadlightLowBeam->SetVisibility(HeadlightMode == 1);
+    HeadlightHighBeam->SetVisibility(HeadlightMode == 2);
+
+    LicensePlateLight->SetVisibility(HeadlightMode > 0);
+
+    UpdateTailLight();
+
+    UMaterialInstanceDynamic* LensMaterial =
+        Cast<UMaterialInstanceDynamic>(HeadlightLens->GetMaterial(0));
+
+    if (!LensMaterial)
+    {
+        LensMaterial = HeadlightLens->CreateDynamicMaterialInstance(0);
+    }
+
+    if (LensMaterial)
+    {
+        const float Strength =
+            HeadlightMode == 2 ? 15.0f :
+            HeadlightMode == 1 ? 5.0f : 0.0f;
+
+        LensMaterial->SetVectorParameterValue(
+            TEXT("EmissiveColor"), FLinearColor::White);
+
+        LensMaterial->SetScalarParameterValue(
+            TEXT("EmissiveStrength"), Strength);
+    }
+}
+
+
+namespace
+{
+    void ApplyLightEmissive(
+        UStaticMeshComponent* Component,
+        const FLinearColor& Color,
+        float Strength)
+    {
+        if (!Component)
+            return;
+
+        UMaterialInstanceDynamic* MID =
+            Cast<UMaterialInstanceDynamic>(
+                Component->GetMaterial(0));
+
+        if (!MID)
+        {
+            MID = Component->CreateDynamicMaterialInstance(0);
+        }
+
+        if (MID)
+        {
+            MID->SetVectorParameterValue(
+                TEXT("EmissiveColor"), Color);
+
+            MID->SetScalarParameterValue(
+                TEXT("EmissiveStrength"), Strength);
+        }
+    }
+}
+
+void AMotoMoriniActor::UpdateTailLight()
+{
+    const bool bBraking =
+        bFrontBrakeLightActive || bRearBrakeLightActive;
+
+    const float Strength =
+        bBraking ? 12.0f :
+        HeadlightMode > 0 ? 2.0f : 0.0f;
+
+    ApplyLightEmissive(
+        TailLightLens,
+        FLinearColor(1.0f, 0.0f, 0.0f),
+        Strength);
+}
+
+void AMotoMoriniActor::UpdateIndicators()
+{
+    const bool bLeft =
+        bIndicatorPhase &&
+        (IndicatorMode == 1 || IndicatorMode == 3);
+
+    const bool bRight =
+        bIndicatorPhase &&
+        (IndicatorMode == 2 || IndicatorMode == 3);
+
+    const FLinearColor Amber(1.0f, 0.25f, 0.0f);
+
+    ApplyLightEmissive(
+        FrontIndicator_L, Amber, bLeft ? 8.0f : 0.0f);
+
+    ApplyLightEmissive(
+        RearIndicator_L, Amber, bLeft ? 8.0f : 0.0f);
+
+    ApplyLightEmissive(
+        FrontIndicator_R, Amber, bRight ? 8.0f : 0.0f);
+
+    ApplyLightEmissive(
+        RearIndicator_R, Amber, bRight ? 8.0f : 0.0f);
+}
+
+void AMotoMoriniActor::ToggleIndicatorPhase()
+{
+    bIndicatorPhase = !bIndicatorPhase;
+    UpdateIndicators();
+}
+
+void AMotoMoriniActor::SetIndicatorMode(int32 Mode)
+{
+    IndicatorMode = FMath::Clamp(Mode, 0, 3);
+
+    GetWorldTimerManager().ClearTimer(IndicatorTimerHandle);
+
+    bIndicatorPhase = IndicatorMode != 0;
+
+    UpdateIndicators();
+
+    if (IndicatorMode != 0)
+    {
+        GetWorldTimerManager().SetTimer(
+            IndicatorTimerHandle,
+            this,
+            &AMotoMoriniActor::ToggleIndicatorPhase,
+            1.0f / 3.0f,
+            true);
+    }
+}
+
+
+void AMotoMoriniActor::BeginPlay()
+{
+    Super::BeginPlay();
+
+    bFrontBrakeLightActive = false;
+    bRearBrakeLightActive = false;
+
+    SetHeadlightMode(0);
+    SetIndicatorMode(0);
 }

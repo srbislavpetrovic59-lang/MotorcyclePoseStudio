@@ -2,10 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "TimerManager.h"
 #include "MotoMoriniActor.generated.h"
 
 class USceneComponent;
 class UStaticMeshComponent;
+class USpotLightComponent;
 class UInstancedStaticMeshComponent;
 
 UCLASS(Blueprintable)
@@ -15,6 +17,50 @@ class MOTORCYCLEPOSESTUDIO_API AMotoMoriniActor : public AActor
 
 public:
     AMotoMoriniActor();
+
+    virtual void BeginPlay() override;
+
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Lights")
+    void SetHeadlightMode(int32 Mode);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Lights")
+    int32 GetHeadlightMode() const { return HeadlightMode; }
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle|Lights")
+    TObjectPtr<USpotLightComponent> HeadlightLowBeam;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle|Lights")
+    TObjectPtr<USpotLightComponent> HeadlightHighBeam;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Motorcycle|Lights")
+    TObjectPtr<USpotLightComponent> LicensePlateLight;
+
+private:
+    int32 HeadlightMode = 0;
+
+    bool bFrontBrakeLightActive = false;
+    bool bRearBrakeLightActive = false;
+
+    void UpdateTailLight();
+
+    int32 IndicatorMode = 0;
+    bool bIndicatorPhase = false;
+
+    FTimerHandle IndicatorTimerHandle;
+
+    void UpdateIndicators();
+    void ToggleIndicatorPhase();
+
+public:
+    UFUNCTION(BlueprintCallable, Category="Motorcycle|Lights")
+    void SetIndicatorMode(int32 Mode);
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Lights")
+    int32 GetIndicatorMode() const { return IndicatorMode; }
+
+private:
+
+public:
 
     virtual void OnConstruction(const FTransform& Transform) override;
 
