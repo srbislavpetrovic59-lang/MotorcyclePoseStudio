@@ -114,12 +114,21 @@ public:
     float GetEngineRPM() const { return EngineRPM; }
 
     UFUNCTION(BlueprintPure, Category="Motorcycle|Engine")
+    float GetFullThrottleTorqueNm() const;
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Engine")
+    float GetEngineTorqueNm() const;
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Engine")
+    float GetEnginePowerKW() const;
+
+    UFUNCTION(BlueprintPure, Category="Motorcycle|Engine")
     float GetTransmissionRPM() const { return TransmissionRPM; }
 
 private:
     float EngineRPM = 1500.0f;
     float TransmissionRPM = 0.0f;
-
+    float EngineThrottle = 0.0f;
 public:
 
     UFUNCTION(BlueprintPure, Category="Motorcycle|Drivetrain")

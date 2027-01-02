@@ -1173,6 +1173,8 @@ void AMotoMoriniActor::UpdateEngineSimulation(
     const float Throttle =
         FMath::Clamp(ThrottleProgress, 0.0f, 1.0f);
 
+    EngineThrottle = Throttle;
+
     const float Clutch =
         FMath::Clamp(ClutchProgress, 0.0f, 1.0f);
 
@@ -1219,4 +1221,87 @@ void AMotoMoriniActor::UpdateEngineSimulation(
 
     EngineRPM =
         FMath::Lerp(EngineRPM, TargetRPM, Alpha);
+}
+
+float AMotoMoriniActor::GetFullThrottleTorqueNm() const
+{
+    // Estimated full-throttle torque curve.
+    // Factory peak torque: 54 Nm at 7000 RPM.
+    // Factory peak power: 44.5 kW at 8250 RPM.
+
+    constexpr int32 Count = 10;
+
+    constexpr float RPM[Count] = {
+        1500.0f,
+        2000.0f,
+        3000.0f,
+        4000.0f,
+        5000.0f,
+        6000.0f,
+        7000.0f,
+        8000.0f,
+        8250.0f,
+        9000.0f
+    };
+
+    constexpr float Torque[Count] = {
+        27.0f,
+        32.0f,
+        40.0f,
+        45.0f,
+        49.0f,
+        52.0f,
+        54.0f,
+        52.5f,
+        51.51f,
+        44.0f
+    };
+
+    if (!FMath::IsFinite(EngineRPM))
+    {
+        return 0.0f;
+    }
+
+    if (EngineRPM > RPM[Count - 1])
+    {
+        return 0.0f;
+    }
+
+    const float N =
+        FMath::Clamp(EngineRPM, RPM[0], RPM[Count - 1]);
+
+    for (int32 I = 0; I < Count - 1; ++I)
+    {
+        if (N <= RPM[I + 1])
+        {
+            const float Alpha =
+                (N - RPM[I]) / (RPM[I + 1] - RPM[I]);
+
+            return FMath::Lerp(
+                Torque[I],
+                Torque[I + 1],
+                Alpha);
+        }
+    }
+
+    return Torque[Count - 1];
+}
+
+
+float AMotoMoriniActor::GetEngineTorqueNm() const
+{
+    return GetFullThrottleTorqueNm() *
+        FMath::Clamp(EngineThrottle, 0.0f, 1.0f);
+}
+
+
+float AMotoMoriniActor::GetEnginePowerKW() const
+{
+    if (!FMath::IsFinite(EngineRPM))
+    {
+        return 0.0f;
+    }
+
+    return GetEngineTorqueNm() *
+        EngineRPM * (2.0f * PI / 60000.0f);
 }
